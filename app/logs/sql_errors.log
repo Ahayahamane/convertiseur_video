@@ -1,0 +1,10 @@
+[2026-07-09 17:31:32] ERREUR SQL:
+-> Message: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '' for key 'PRIMARY'
+-> Requête: INSERT INTO users (email) VALUES (:email)
+-> Paramètres: Array
+(
+    [email] => truc@machin.fr
+)
+
+-> Fichier/Ligne: C:\Users\Warmachine\Desktop\Xampp\htdocs\convertiseur_video\app\model\AbstractModel.php:38
+-----------------------------------------
