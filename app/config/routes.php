@@ -26,6 +26,21 @@ const ROUTES = [
     'accueil' => [
         'controller' => app\controller\AccueilController::class,
         'method' => 'accueil'
+    ],
+
+    'first_video_encoding' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'firstEncode'
+    ],
+
+    'video_encoding' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'encode'
+    ],
+    
+    'videoList' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'videoList'
     ]
     
 ];

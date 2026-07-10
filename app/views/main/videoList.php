@@ -1,0 +1,47 @@
+<?php if (!empty($datas['videos'])): ?>
+
+    <?php foreach ($datas['videos'] as $video): ?>
+
+        <div class="field fond">
+
+            <h2>
+                <?= htmlspecialchars($video->get('title')) ?>
+            </h2>
+
+            <p>
+                <?= htmlspecialchars($video->get('summary')) ?>
+            </p>
+
+            <video controls width="500">
+                <source
+                    src="<?= htmlspecialchars($video->get('file')) ?>"
+                    type="video/<?= htmlspecialchars($video->get('format')) ?>">
+            </video>
+
+        </div>
+
+    <?php endforeach; ?>
+
+
+    <div class="pagination">
+
+        <?php if ($datas['page'] > 1): ?>
+
+            <a href="?path=videoList&page=<?= $datas['page'] - 1 ?>">
+                ← Vidéos précédentes
+            </a>
+
+        <?php endif; ?>
+
+
+        <a href="?path=videoList&page=<?= $datas['page'] + 1 ?>">
+            Vidéos suivantes →
+        </a>
+
+    </div>
+
+<?php else: ?>
+
+    <p>Aucune vidéo disponible.</p>
+
+<?php endif; ?>

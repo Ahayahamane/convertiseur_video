@@ -1,9 +1,13 @@
-[2026-07-09 17:31:32] ERREUR SQL:
--> Message: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '' for key 'PRIMARY'
--> Requête: INSERT INTO users (email) VALUES (:email)
+[2026-07-10 17:56:58] ERREUR SQL:
+-> Message: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'file' cannot be null
+-> Requête: INSERT INTO videos (author, title, summary, file, format) VALUES (:author, :title, :summary, :file, :format)
 -> Paramètres: Array
 (
-    [email] => truc@machin.fr
+    [author] => truclong
+    [title] => test 3
+    [summary] => grdsfhgdefgqsfgqd
+    [file] => 
+    [format] => mp4
 )
 
 -> Fichier/Ligne: C:\Users\Warmachine\Desktop\Xampp\htdocs\convertiseur_video\app\model\AbstractModel.php:38
