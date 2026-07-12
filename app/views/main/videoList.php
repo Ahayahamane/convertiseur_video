@@ -12,11 +12,32 @@
                 <?= htmlspecialchars($video->get('summary')) ?>
             </p>
 
+            <p>
+                <strong>Format :</strong>
+                <?= strtoupper(htmlspecialchars($video->get('format'))) ?>
+
+                <strong>Codec :</strong>
+                <?= strtoupper(htmlspecialchars($video->get('codec'))) ?>
+                
+            </p>
+
             <video controls width="500">
                 <source
                     src="<?= htmlspecialchars($video->get('file')) ?>"
-                    type="video/<?= htmlspecialchars($video->get('format')) ?>">
+                    type="<?= ($video->get('format') === 'mkv') ? 'video/x-matroska' : 'video/' . htmlspecialchars($video->get('format')) ?>">
             </video>
+
+            <div class="actions">
+
+                <a class="button fond" href="?path=firstUpdateMedia&id=<?= htmlspecialchars($video->get('id')) ?>">
+                    Modifier
+                </a>
+
+                <a class="button fond" href="?path=deleteMedia&id=<?= htmlspecialchars($video->get('id')) ?>">
+                    Supprimer
+                </a>
+
+            </div>
 
         </div>
 

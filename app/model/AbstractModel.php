@@ -7,14 +7,14 @@ use app\core\DBConnector;
 
 class AbstractModel
 {
-    private $sql_errors_logs = ROOT . '/app/logs/sql_errors.log';
+    private $sqlErrorsLogs = ROOT . '/app/logs/sql_errors.log';
 
 
     //connection à la base de données
     private function connect()
     {
-        $db = DBConnector::get_instance();
-        $conn = $db->get_connection();
+        $db = DBConnector::getInstance();
+        $conn = $db->getConnection();
         return $conn;
     }
 
@@ -26,7 +26,7 @@ class AbstractModel
      *@return object de type PDOStatement
      */
 
-    protected function execute_query(string $query, array $params = []): \PDOStatement
+    protected function executeQuery(string $query, array $params = []): \PDOStatement
     {
         try {
             $db = $this->connect();
@@ -46,7 +46,7 @@ class AbstractModel
             $logMessage .= "-> Fichier/Ligne: " . $e->getFile() . ":" . $e->getLine() . "\n";
             $logMessage .= "-----------------------------------------\n";
 
-            error_log($logMessage, 3, $this->sql_errors_logs);
+            error_log($logMessage, 3, $this->sqlErrorsLogs);
 
             // Remontée de l'exception pour arrêter l'exécution et permettre le rollback
             throw new \RuntimeException("Une erreur de base de données est survenue.", 0, $e);
@@ -67,7 +67,7 @@ class AbstractModel
      *@return object objet contenant la ligne correspondante
      */
 
-    protected function read_one(string $class, array $filters): mixed
+    protected function readOne(string $class, array $filters): mixed
     {
         //commence à écrire la requette
         $query = 'SELECT * FROM ' . $class::tableName . ' WHERE ';
@@ -83,7 +83,7 @@ class AbstractModel
         }
 
         //execution de la requette
-        $stmt = $this->execute_query($query, $filters);
+        $stmt = $this->executeQuery($query, $filters);
 
         //configure le mode de fetch pour obtenir un objet
         $stmt->setFetchMode(\PDO::FETCH_CLASS | \PDO::FETCH_PROPS_LATE, $class);
@@ -103,7 +103,7 @@ class AbstractModel
      *@return array Tableau de toute les lignes correspondantes sous forme d'objet
      */
 
-    protected function read_many(
+    protected function readMany(
         string $class,
         array $columns = [],
         array $filters = [],
@@ -155,7 +155,7 @@ class AbstractModel
         }
 
 
-        $stmt = $this->execute_query($query, $filters);
+        $stmt = $this->executeQuery($query, $filters);
         $stmt->setFetchMode(\PDO::FETCH_CLASS | \PDO::FETCH_PROPS_LATE, $class);
         $result = $stmt->fetchAll();
 
@@ -190,7 +190,7 @@ class AbstractModel
         $query .= ')';
 
 
-        return $this->execute_query($query, $fields);
+        return $this->executeQuery($query, $fields);
     }
 
     /**
@@ -210,7 +210,7 @@ class AbstractModel
         }
         $query .= ' WHERE id = :id';
         $fields['id'] = $id;
-        return $this->execute_query($query, $fields);
+        return $this->executeQuery($query, $fields);
     }
 
 
@@ -235,20 +235,6 @@ class AbstractModel
         }
 
 
-        return $this->execute_query($query, $filters);
-    }
-
-    protected function insert(string $class, array $fields): int
-    {
-        $query = "INSERT INTO " . $class::tableName . " (" .
-            implode(', ', array_keys($fields)) .
-            ") VALUES (:" . implode(', :', array_keys($fields)) . ")";
-
-        $pdo = $this->connect();
-
-        $stmt = $pdo->prepare($query);
-        $stmt->execute($fields);
-
-        return (int) $pdo->lastInsertId();
+        return $this->executeQuery($query, $filters);
     }
 }

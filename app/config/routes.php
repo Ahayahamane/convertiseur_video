@@ -3,44 +3,101 @@
 /*----- contient l'ensemble des routes de l'application -----*/
 
 const ROUTES = [
-    'first_login' => [
+
+    /*----- Routes UserController -----*/
+
+    'firstLogin' => [
         'controller' => app\controller\UserController::class,
-        'method' => 'first_login_form'
+        'method' => 'firstLoginForm',
+        'auth' => false
     ],
 
     'login' => [
         'controller' => app\controller\UserController::class,
-        'method' => 'login_form'
+        'method' => 'loginForm',
+        'auth' => false
     ],
 
-    'first_register' => [
+    'firstRegister' => [
         'controller' => app\controller\UserController::class,
-        'method' => 'first_register_form'
+        'method' => 'firstRegisterForm',
+        'auth' => false
     ],
 
     'register' => [
         'controller' => app\controller\UserController::class,
-        'method' => 'register_form'
+        'method' => 'registerForm',
+        'auth' => false
     ],
+
+    'resetPassword' => [
+        'controller' => app\controller\UserController::class,
+        'method' => 'resetPassword',
+        'auth' => false
+    ],
+
+    'firstChangePassword' => [
+        'controller' => app\controller\UserController::class,
+        'method' => 'firstChangePassword',
+        'auth' => false
+    ],
+
+    'changePassword' => [
+        'controller' => app\controller\UserController::class,
+        'method' => 'changePassword',
+        'auth' => false
+    ],
+
+    'logout' => [
+        'controller' => app\controller\UserController::class,
+        'method' => 'logout',
+        'auth' => true
+    ],
+
+    /*----- Routes AccueilController -----*/
 
     'accueil' => [
         'controller' => app\controller\AccueilController::class,
-        'method' => 'accueil'
+        'method' => 'accueil',
+        'auth' => true
     ],
 
-    'first_video_encoding' => [
+    /*----- Routes MediaController -----*/
+
+    'firstVideoEncoding' => [
         'controller' => app\controller\MediaController::class,
-        'method' => 'firstEncode'
+        'method' => 'firstEncode',
+        'auth' => true
     ],
 
-    'video_encoding' => [
+    'videoEncoding' => [
         'controller' => app\controller\MediaController::class,
-        'method' => 'encode'
+        'method' => 'encode',
+        'auth' => true
     ],
-    
+
     'videoList' => [
         'controller' => app\controller\MediaController::class,
-        'method' => 'videoList'
+        'method' => 'videoList',
+        'auth' => true
+    ],
+
+    'firstUpdateMedia' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'firstUpdateMedia',
+        'auth' => true
+    ],
+
+    'updateMedia' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'updateMedia',
+        'auth' => true
+    ],
+
+    'deleteMedia' => [
+        'controller' => app\controller\MediaController::class,
+        'method' => 'deleteMedia',
+        'auth' => true
     ]
-    
+
 ];

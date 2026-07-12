@@ -4,35 +4,56 @@ namespace app\core;
 
 use Exception;
 
-// singleton de connection à la base de donnée
+/**
+ * Gère la connexion unique à la base de données.
+ * Utilise le modèle Singleton afin d'éviter la création
+ * de plusieurs connexions PDO pendant l'exécution de l'application.
+ */
 
-class DBConnector 
+class DBConnector
 {
     private static ?DBConnector $instance = null;
     private \PDO $connection;
 
-    // Constructeur privé : empêche l'instanciation directe
-    private function __construct(){
-        try{
-            $this->connection = new \PDO("mysql:dbname=" . $_ENV['DB_NAME'] . "; host=" . $_ENV['DB_HOST'] . "; charset=utf8", 
-        $_ENV['DB_LOGIN'],
-        $_ENV['DB_PASSWORD']);
-        }
-        catch(Exception $e){
-           throw new \RuntimeException('Erreur de connexion à la BDD', 0, $e);
+    /**
+     * Initialise la connexion à la base de données.
+     * Le constructeur est privé afin d'empêcher l'instanciation directe
+     * de la classe et de forcer l'utilisation de l'instance unique.
+     */
+    private function __construct()
+    {
+        try {
+            $this->connection = new \PDO(
+                "mysql:dbname=" . $_ENV['DB_NAME'] . "; host=" . $_ENV['DB_HOST'] . "; charset=utf8",
+                $_ENV['DB_LOGIN'],
+                $_ENV['DB_PASSWORD']
+            );
+        } catch (Exception $e) {
+            throw new \RuntimeException('Erreur de connexion à la BDD', 0, $e);
         }
     }
 
-    // Méthode statique pour récupérer l'unique instance
-    public static function get_instance(): DBConnector {
+    /**
+     * Récupère l'unique instance de connexion à la base de données.
+     *
+     * Crée l'instance si elle n'existe pas encore puis la retourne
+     * pour les utilisations suivantes.
+     */
+    public static function getInstance(): DBConnector
+    {
         if (self::$instance === null) {
             self::$instance = new self();
         }
         return self::$instance;
     }
 
-    // Accéder à la connexion PDO
-    public function get_connection(): \PDO {
+    /**
+     * Accède à la connexion PDO active.
+     *
+     * @return \PDO Connexion utilisée pour effectuer les requêtes SQL.
+     */
+    public function getConnection(): \PDO
+    {
         return $this->connection;
     }
 }

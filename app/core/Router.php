@@ -2,90 +2,120 @@
 
 namespace app\core;
 
-use app\core\CheckLogMiddleware;
+
 
 require dirname(__DIR__) . '/config/routes.php';
+
+/**
+ * Gère le routage des requêtes de l'application.
+ * Charge les routes disponibles, analyse le chemin demandé,
+ * vérifie les droits d'accès puis appelle le contrôleur associé.
+ */
 
 class Router
 {
 
 	private $routes;
-	private $available_paths;
-	private $requested_path;
+	private $availablePaths;
+	private $requestedPath;
 
+	/**
+	 * Initialise le routeur.
+	 *
+	 * Charge la liste des routes, récupère le chemin demandé
+	 * puis lance l'analyse afin de déterminer l'action à exécuter.
+	 */
 	public function __construct()
 	{
-		//récupération des routes déclaré dans /config/routes.php.
+		// Récupération des routes déclarées dans /config/routes.php.
 		$this->routes = ROUTES;
 
 		//récup des clefs de la constante ROUTES (tableau).
-		$this->available_paths = array_keys($this->routes);
+		$this->availablePaths = array_keys($this->routes);
 
 		//récup de la valeur du paramètre $_GET['route'], ou '/accueil' si le paramètre n'existe pas.
-		$this->requested_path = isset($_GET['path']) ? $_GET['path'] : 'first_login';
+		$this->requestedPath = isset($_GET['path']) ? $_GET['path'] : 'firstLogin';
 
 		//appel de la methode d'analyse des routes
-		$this->parse_routes();
+		$this->parseRoutes();
 	}
 
-	private function parse_routes(): void
+	/**
+	 * Analyse le chemin demandé et recherche la route correspondante.
+	 *
+	 * Compare le chemin reçu avec les routes disponibles,
+	 * récupère les paramètres éventuels puis exécute le contrôleur associé.
+	 *
+	 * Effectue également la vérification des droits d'accès
+	 * avant l'appel de la méthode du contrôleur.
+	 */
+	private function parseRoutes(): void
 	{
-		$exploded_requested_path = $this->explode_path($this->requested_path);
+		$explodedRequestedPath = $this->explodePath($this->requestedPath);
 		$params = [];
 
-		foreach ($this->available_paths as $candidate_path) {
+		foreach ($this->availablePaths as $candidatePath) {
 
-			$found_match = true;
-			$exploded_candidate_path = $this->explode_path($candidate_path);
+			$foundMatch = true;
+			$explodedCandidatePath = $this->explodePath($candidatePath);
 
-			if (count($exploded_candidate_path) == count($exploded_requested_path)) {
-				foreach ($exploded_requested_path as $key => $requested_path_part) {
-					$candidate_path_part = $exploded_candidate_path[$key];
+			if (count($explodedCandidatePath) == count($explodedRequestedPath)) {
+				foreach ($explodedRequestedPath as $key => $requestedPathPart) {
+					$candidatePathPart = $explodedCandidatePath[$key];
 
-					if ($this->isParam($candidate_path_part)) {
-						$params[substr($candidate_path_part, 1, -1)] = $requested_path_part;
-					} else if ($candidate_path_part !== $requested_path_part) {
-						$found_match = false;
+					if ($this->isParam($candidatePathPart)) {
+						$params[substr($candidatePathPart, 1, -1)] = $requestedPathPart;
+					} else if ($candidatePathPart !== $requestedPathPart) {
+						$foundMatch = false;
 						break;
 					}
 				}
 
-				if ($found_match) {
-					$route = $this->routes[$candidate_path];
+				if ($foundMatch) {
+					$route = $this->routes[$candidatePath];
 					break;
 				}
 			}
 		}
 
-		//verification des droit d'acces lié au role de l'utilisateur
-		//si acces autorisé alors instanciation du controleur
+		// Vérification des droits d'accès liés à la route.
+		// Si l'accès est autorisé, instanciation du contrôleur.
 
 		if (isset($route)) {
-			$requires_auth = $route['auth'] ?? false;
-			$check_log = new ChecklogMiddleware;
-			$check_log->check($requires_auth);
+			$requiresAuth = $route['auth'] ?? false;
+			$checkLog = new ChecklogMiddleware;
+			$checkLog->check($requiresAuth);
 			$controller = new $route['controller'];
-			if (method_exists($controller, 'setBreadcrumb')) {
-				$controller->setBreadcrumb($route['breadcrumb'] ?? []);
-			}
-
 			$controller->{$route['method']}(...$params);
 		} else {
 			header('Location:?path=accueil');
 		}
 	}
 
-	//fonction de transformation de la variable $path en tableau( /truc/machin => [truc, machin])
-	private function explode_path(string $path): array
+	/**
+	 * Transforme un chemin en tableau de segments.
+	 *
+	 * Supprime les slash inutiles puis sépare chaque élément
+	 * du chemin afin de faciliter la comparaison des routes.
+	 *
+	 * @param string $path Chemin à découper.
+	 */
+	private function explodePath(string $path): array
 	{
 		//rtrim: supprime le caractere /(en 2eme parametre) en fin de chaine
 		//ltrim: supprime le caractere /(en 2eme parametre) en debut de chaine
 		return explode("/", rtrim(ltrim($path, '/'), '/'));
 	}
 
-	//retourne true si $candidate_path_part contient '{' et '}'
-	private function isParam(string $candidate_path_part): bool
+	/**
+	 * Vérifie si un segment de route correspond à un paramètre dynamique.
+	 *
+	 * @param string $candidatePathPart Segment de route à analyser.
+	 *
+	 * Retourne true lorsque le segment contient des accolades.
+	 */
+	private function isParam(string $candidatePathPart): bool
 	{
-		return str_contains($candidate_path_part, '{') && str_contains($candidate_path_part, '}');
+		return str_contains($candidatePathPart, '{') && str_contains($candidatePathPart, '}');
 	}
 }

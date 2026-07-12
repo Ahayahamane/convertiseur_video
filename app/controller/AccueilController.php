@@ -8,6 +8,6 @@ class AccueilController extends AbstractController
 {
     public function accueil()
     {
-        return $this->display_view('/main/accueil.php');
+        return $this->displayView('/main/accueil.php');
     }
 }

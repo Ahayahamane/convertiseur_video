@@ -1,10 +1,13 @@
 <?php
 
+/**
+ * Gère les opérations liées aux utilisateurs enregistrés.
+ * Permet la récupération et la création des comptes utilisateurs.
+ */
+
 namespace app\model;
 
-use app\class\Repository;
 use app\model\AbstractModel;
-use app\class\User;
 
 class UserModel extends AbstractModel
 {
@@ -13,14 +16,16 @@ class UserModel extends AbstractModel
     private $login;
     private $email;
     private $password;
+    private $resetToken;
+    private $resetTokenExpire;
 
     /**
      * Retourne la valeur d'un attribut de l'objet.
-     * @param string $field = Nom de l'attribut à retourner.
-     * 
-     * @return mixed la valeur de l'attribut
+     *
+     * @param string $field Nom de l'attribut recherché.
+     *
+     * @return mixed Valeur de l'attribut demandé.
      */
-
     public function get($field)
     {
         if (property_exists($this, $field)) {
@@ -31,41 +36,58 @@ class UserModel extends AbstractModel
     }
 
     /**
-     *récupération d'un utilisateur 
-     *@param array $filter = filtres de recherche
+     * Recherche un utilisateur selon les critères fournis.
      *
-     *@return object l'utilisateur sous forme d'objet
+     * @param array $filter Critères de recherche.
+     *
+     * @return object Utilisateur correspondant aux critères.
      */
-
-    public function find_by(array $filter)
+    public function findBy(array $filter)
     {
-        return $this->read_one(UserModel::class, $filter);
-    }
-
-    public function find_all()
-    {
-        return $this->read_many(UserModel::class);
+        return $this->readOne(UserModel::class, $filter);
     }
 
     /**
-     *enregistrement d'un nouvel utilisateur
-     *@param $params: un tableau contenet les valeurs à enregistrer
+     * Récupère l'ensemble des utilisateurs.
      */
-
-    public function register_user(array $params)
+    public function findAll()
     {
-        var_dump($_POST);
+        return $this->readMany(UserModel::class);
+    }
+
+    /**
+     * Enregistre un nouvel utilisateur en base de données.
+     *
+     * @param array $params Données du nouvel utilisateur.
+     */
+    public function registerUser(array $params)
+    {
         $this->create(UserModel::class, $params);
     }
 
     /**
-     *suppression d'un utilisateur
-     *@param array $target: l'utilisateur a supprimer
+     * Enregistre un token temporaire de réinitialisation du mot de passe
+     *
+     * @param int $id = identifiant numérique interne utilisé pour les mises à jour ;
+     * @param string $token = token généré pour la réinitialisation
+     * @param string $expire = date d'expiration du token
      */
+    public function saveResetToken(int $id, string $token, string $expire)
+    {
+        return $this->update(UserModel::class, ['resetToken' => $token, 'resetTokenExpire' => $expire], $id);
+    }
 
-    // public function delete_user(array $target)
-    // {
-    //     $this->remove(UserModel::class, $target);
-    // }
-
+    /**
+     * Modification du mot de passe d'un utilisateur.
+     *
+     * Supprime également les informations liées à la
+     * réinitialisation afin de rendre le lien inutilisable.
+     *
+     * @param int $id = identifiant numérique interne utilisé pour les mises à jour ;
+     * @param string $password = nouveau mot de passe hashé
+     */
+    public function updatePassword(int $id, string $password)
+    {
+        return $this->update(UserModel::class, ['password' => $password, 'resetToken' => null, 'resetTokenExpire' => null], $id);
+    }
 }

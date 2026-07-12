@@ -10,17 +10,32 @@ class MediaController extends AbstractController
     private array $errors = [];
     private array $validatedData = [];
 
+    /**
+     * Affiche le formulaire d'encodage vidéo vierge.
+     *
+     * Affiche la vue contenant le formulaire d'encodage.
+     */
     public function firstEncode()
     {
-        return $this->display_view('/main/videoEncoding.php');
+        return $this->displayView('/main/videoEncoding.php');
     }
 
+    /**
+     * Traite les données soumises lors de l'encodage d'une vidéo.
+     * Valide les champs du formulaire, vérifie le fichier envoyé,
+     * lance la conversion avec FFmpeg puis enregistre les informations
+     * de la vidéo convertie en base de données.
+     *
+     * Affiche le formulaire en cas d'erreur de validation ou redirige
+     * vers la liste des vidéos après une conversion réussie.
+     */
     public function encode()
     {
         $title = trim($_POST['title'] ?? '');
         $summary = trim($_POST['summary'] ?? '');
         $formatDestination = $_POST['format'] ?? '';
         $file = $_FILES['video'] ?? [];
+        $codec = $_POST['codec'] ?? '';
 
         if (empty($title)) {
             $this->errors['title'] = 'Le titre est obligatoire';
@@ -40,6 +55,12 @@ class MediaController extends AbstractController
             $this->validatedData['formatDestination'] = $formatDestination;
         }
 
+        if (empty($codec)) {
+            $this->errors['codec'] = 'Veuillez choisir un codec';
+        } else {
+            $this->validatedData['codec'] = $codec;
+        }
+
         $this->validateVideo($file);
 
         if (empty($this->errors)) {
@@ -57,7 +78,7 @@ class MediaController extends AbstractController
 
                 $encoder = new Ffmpeg();
 
-                if ($encoder->convert($input, $output)) {
+                if ($encoder->convert($input, $output, $this->validatedData['codec'])) {
 
                     $filePath = '/convertiseur_video/public/medias/videos/converted/'
                         . pathinfo($fileName, PATHINFO_FILENAME)
@@ -71,11 +92,12 @@ class MediaController extends AbstractController
                         'title' => $this->validatedData['title'],
                         'summary' => $this->validatedData['summary'],
                         'file' => $filePath,
-                        'format' => $this->validatedData['formatDestination']
+                        'format' => $this->validatedData['formatDestination'],
+                        'codec' => $this->validatedData['codec']
                     ]);
 
                     $_SESSION['message'] = 'La conversion vidéo est terminée';
-                    $this->redirect_to('videoList');
+                    $this->redirectTo('videoList');
                 } else {
                     $this->errors['ffmpeg'] = 'La conversion vidéo a échoué';
                 }
@@ -84,9 +106,16 @@ class MediaController extends AbstractController
             }
         }
 
-        return $this->display_view('/main/videoEncoding.php', $this->errors);
+        return $this->displayView('/main/videoEncoding.php', $this->errors);
     }
 
+    /**
+     * Vérifie la validité du fichier vidéo envoyé.
+     * Contrôle la présence du fichier, les erreurs d'upload,
+     * l'extension autorisée ainsi que le type MIME.
+     *
+     * @param $file Fichier envoyé par le formulaire.
+     */
     private function validateVideo(array $file)
     {
         $formatsSource = [
@@ -127,6 +156,12 @@ class MediaController extends AbstractController
         $this->validatedData['file'] = $file;
     }
 
+    /**
+     * Récupère les vidéos appartenant à l'utilisateur connecté
+     * et affiche la liste paginée.
+     *
+     * Affiche la liste des vidéos de l'utilisateur.
+     */
     public function videoList()
     {
         $mediaModel = new MediaModel();
@@ -142,12 +177,128 @@ class MediaController extends AbstractController
             $offset
         );
 
-        return $this->display_view(
+        return $this->displayView(
             '/main/videoList.php',
             [
                 'videos' => $videos,
                 'page' => $page
             ]
         );
+    }
+
+    /**
+     * Vérifie que l'utilisateur connecté est l'auteur de la vidéo,
+     * puis affiche le formulaire prérempli avec les informations
+     * actuellement enregistrées en base de données.
+     *
+     * Affiche le formulaire de modification ou redirige vers la
+     * liste des vidéos si l'accès est refusé.
+     */
+    public function firstUpdateMedia()
+    {
+        $id = (int)($_GET['id'] ?? 0);
+        $mediaModel = new MediaModel();
+        $video = $mediaModel->findById($id);
+        if (empty($video) || $video->get('author') !== $_SESSION['user']->get('login')) {
+            $_SESSION['message'] = "Vous n'avez pas la possibilité de modifier cette vidéo";
+            $this->redirectTo('videoList');
+        }
+        return $this->displayView('/main/videoEdit.php', ['video' => $video]);
+    }
+
+
+    /**
+     * Valide les informations soumises lors de la modification d'une vidéo.
+     * Vérifie les droits de l'utilisateur, contrôle les champs du formulaire
+     * puis enregistre les modifications en base de données.
+     *
+     * Réaffiche le formulaire en cas d'erreur de validation ou redirige
+     * vers la liste des vidéos après la mise à jour.
+     */
+    public function updateMedia()
+    {
+        $id = $_POST['id'] ?? 0;
+
+        $mediaModel = new MediaModel();
+
+        $video = $mediaModel->findById($id);
+
+        if (
+            empty($video) ||
+            $video->get('author') !== $_SESSION['user']->get('login')
+        ) {
+            $_SESSION['message'] = "Vous n'avez pas la possibilité de modifier cette vidéo";
+            $this->redirectTo('videoList');
+        }
+
+
+        $title = trim($_POST['title'] ?? '');
+        $summary = trim($_POST['summary'] ?? '');
+
+
+        if (empty($title)) {
+            $this->errors['title'] = 'Le titre est obligatoire';
+        }
+
+        if (empty($summary)) {
+            $this->errors['summary'] = 'Le résumé est obligatoire';
+        }
+
+
+        if (!empty($this->errors)) {
+
+            return $this->displayView(
+                '/main/videoEdit.php',
+                [
+                    'video' => $video,
+                    'formData' => [
+                        'id' => $id,
+                        'title' => htmlspecialchars($title),
+                        'summary' => htmlspecialchars($summary)
+                    ],
+                    'errors' => $this->errors
+                ]
+            );
+        }
+
+
+        $mediaModel->updateMedia(
+            $id,
+            [
+                'title' => htmlspecialchars($title),
+                'summary' => htmlspecialchars($summary)
+            ]
+        );
+
+
+        $_SESSION['message'] = 'La vidéo a été modifiée';
+
+        return $this->displayView('videoList');
+    }
+
+
+    /**
+     * Vérifie que l'utilisateur connecté est l'auteur de la vidéo,
+     * puis supprime celle-ci de la base de données.
+     *
+     * Redirige vers la liste des vidéos avec un message indiquant
+     * le résultat de l'opération.
+     */
+    public function deleteMedia()
+    {
+        $id = $_GET['id'] ?? 0;
+        $mediaModel = new MediaModel();
+        $video = $mediaModel->findById($id);
+
+        if (
+            empty($video) || $video->get('author') !== $_SESSION['user']->get('login')
+        ) {
+            $_SESSION['message'] = "Vous n'avez pas la possibilité de supprimer cette vidéo";
+            $this->redirectTo('videoList');
+        }
+
+        $mediaModel->deleteMedia($id);
+        $_SESSION['message'] = 'La vidéo a été supprimée';
+        return $this->displayView('videoList');
     }
 }

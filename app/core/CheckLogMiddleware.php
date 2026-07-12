@@ -7,11 +7,11 @@ class ChecklogMiddleware
     /**
      * Vérifie qu'un utilisateur est connecté avant l'accès.
      *
-     * @param bool|null $requires_auth true si la page nécessite une connexion
+     * @param $requiresAuth true si la page nécessite une connexion
      */
-    public static function check(?bool $requires_auth): void
+    public static function check(?bool $requiresAuth): void
     {
-        if (!$requires_auth) {
+        if (!$requiresAuth) {
             return;
         }
 

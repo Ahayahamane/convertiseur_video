@@ -1,5 +1,5 @@
 <section id="videoEncoding">
-    <form class="fond" method="POST" action="?path=video_encoding" enctype="multipart/form-data">
+    <form class="fond" method="POST" action="?path=videoEncoding" enctype="multipart/form-data">
 
         <div class="fields-box">
 
@@ -20,10 +20,10 @@
             <div class="field fond">
                 <label>Résumé</label>
                 <textarea name="summary" placeholder="Résumé de la vidéo"><?php
-                    if (!empty($_POST["summary"])) {
-                        echo htmlspecialchars($_POST["summary"]);
-                    }
-                ?></textarea>
+                                                                            if (!empty($_POST["summary"])) {
+                                                                                echo htmlspecialchars($_POST["summary"]);
+                                                                            }
+                                                                            ?></textarea>
 
                 <?php
                 if (!empty($datas['summary'])) {
@@ -69,6 +69,36 @@
                 <?php
                 if (!empty($datas['format'])) {
                     echo "<br><span class='error'>{$datas['format']}</span>";
+                }
+                ?>
+            </div>
+
+            <div class="field fond">
+                <label>Codec vidéo</label>
+                <select name="codec">
+
+                    <option value="">-- Choisir un codec --</option>
+
+                    <option value="h264"
+                        <?= (!empty($_POST['codec']) && $_POST['codec'] === 'h264') ? 'selected' : ''; ?>>
+                        H264
+                    </option>
+
+                    <option value="h265"
+                        <?= (!empty($_POST['codec']) && $_POST['codec'] === 'h265') ? 'selected' : ''; ?>>
+                        H265
+                    </option>
+
+                    <option value="av1"
+                        <?= (!empty($_POST['codec']) && $_POST['codec'] === 'av1') ? 'selected' : ''; ?>>
+                        AV1
+                    </option>
+
+                </select>
+
+                <?php
+                if (!empty($datas['codec'])) {
+                    echo ("<br><span class='error'>" . $datas['codec'] . "</span>");
                 }
                 ?>
             </div>
