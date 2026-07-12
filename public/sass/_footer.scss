@@ -1,0 +1,21 @@
+
+@use "colors";
+@use "mixins";
+
+footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+
+    p {
+        margin: 5px;
+
+        a {
+            color: colors.$grisTexte;
+            text-decoration: none;
+
+            @include mixins.link-hover;
+        }
+    }
+}

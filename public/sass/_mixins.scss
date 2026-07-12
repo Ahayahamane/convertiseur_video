@@ -1,0 +1,8 @@
+@use "colors";
+
+@mixin link-hover {
+    &:hover,
+    &:focus {
+        color: colors.$bleuActionHover;
+    }
+}

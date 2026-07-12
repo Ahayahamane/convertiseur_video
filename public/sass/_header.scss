@@ -1,0 +1,34 @@
+@use "colors";
+
+header {
+    display: flex;
+    flex-direction: column;
+    background-color: colors.$grisSurface;
+
+    .site-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+
+        img {
+            max-width: 100px;
+        }
+
+        h1 {
+            color: colors.$grisTexte;
+            text-align: center;
+        }
+    }
+}
+
+@media screen and (min-width: 768px) {
+    header {
+
+        .site-header {
+            flex-direction: row;
+            justify-content: center;
+        }
+    }
+}

@@ -1,0 +1,59 @@
+@use "colors";
+@use "mixins";
+
+.main-nav {
+    padding: 1rem;
+
+    .burger {
+        cursor: pointer;
+        border: none;
+        padding: .75rem 1rem;
+        border-radius: 10px;
+        color: colors.$grisTexte;
+    }
+
+    .menuPrincipal {
+        display: none;
+        flex-direction: column;
+        gap: .5rem;
+        margin-top: 1rem;
+
+        &.display {
+            display: flex;
+        }
+    }
+
+    a {
+        display: block;
+        padding: .75rem;
+        color: colors.$grisTexte;
+        text-decoration: none;
+        border-radius: 10px;
+
+        @include mixins.link-hover;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+}
+
+@media screen and (min-width: 768px) {
+
+    .main-nav {
+
+        .burger {
+            display: none;
+        }
+
+        .menuPrincipal {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0;
+        }
+    }
+}

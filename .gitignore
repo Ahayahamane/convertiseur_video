@@ -1,4 +1,33 @@
+
+# ==========================
+# Dépendances
+# ==========================
+
 /vendor/
+/node_modules/
+
+
+# ==========================
+# Configuration locale
+# ==========================
+
 /.env
-tools/ffmpeg/
-/public/medias/videos/
+
+
+# ==========================
+# Outils externes
+# ==========================
+
+/tools/ffmpeg/*
+!/tools/ffmpeg/bin/
+/tools/ffmpeg/bin/*
+!/tools/ffmpeg/bin/.gitkeep
+
+# ==========================
+# Fichiers générés par l'application
+# ==========================
+
+/public/medias/videos/converted/*
+!/public/medias/videos/converted/.gitkeep
+/public/medias/videos/uploads/*
+!/public/medias/videos/uploads/.gitkeep

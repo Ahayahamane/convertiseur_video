@@ -1,0 +1,25 @@
+@use "colors";
+@use "mixins";
+
+@use "header";
+@use "navbar";
+@use "form";
+@use "footer";
+@use "message";
+@use "videoList";
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}

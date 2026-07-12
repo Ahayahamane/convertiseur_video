@@ -1,0 +1,138 @@
+# Convertisseur Vidéo
+
+Application web permettant d'envoyer une vidéo, de la convertir dans un format choisi avec un codec compatible, puis de consulter et gérer ses vidéos converties.
+
+Le projet utilise PHP, MySQL/MariaDB, FFmpeg et l'API Brevo pour l'envoi d'emails.
+
+---
+
+## Installation
+
+### Prérequis
+
+Installer les éléments suivants :
+
+* XAMPP (Apache + MySQL/MariaDB + PHP)
+* Composer
+* Node.js et npm
+* FFmpeg
+
+---
+
+### Installation du projet
+
+Cloner le dépôt :
+
+```bash
+git clone https://github.com/Ahayahamane/convertiseur_video.git
+```
+
+Placer le projet dans le dossier :
+
+```text
+xampp/htdocs/
+```
+
+Installer les dépendances PHP :
+
+```bash
+composer install
+```
+
+Installer les dépendances JavaScript :
+
+```bash
+npm install
+```
+
+---
+
+## Configuration `.env`
+
+Le projet utilise un fichier `.env` pour stocker les informations sensibles.
+
+Copier le fichier exemple : .env.exemple
+
+vers : .env
+
+Puis compléter les valeurs :
+
+# Base de données
+
+DB_HOST=""
+DB_PORT=""
+DB_LOGIN=""
+DB_PASSWORD=""
+DB_NAME=""
+
+# Brevo
+
+CLEF_BREVO=""
+BREVO_NAME=""
+BREVO_EMAIL=""
+
+Ne jamais envoyer le fichier `.env` sur Git.
+
+---
+
+## Import de la base de données
+
+Créer une base de données dans phpMyAdmin avec le nom indiqué dans le fichier `.env`.
+
+Importer ensuite le fichier SQL fourni.
+
+La base contient les tables nécessaires au fonctionnement de l'application.
+
+---
+
+## Configuration XAMPP
+
+Lancer XAMPP puis démarrer :
+
+* Apache
+* MySQL
+
+Vérifier que le projet est accessible depuis :
+
+http://localhost/nom_du_projet/
+
+---
+
+## Configuration FFmpeg
+
+FFmpeg doit être installé et accessible par l'application.
+
+Placer l'exécutable dans le dossier prévu : tools/ffmpeg/bin/
+
+ou configurer le chemin vers FFmpeg selon l'installation utilisée.
+
+---
+
+## Configuration Brevo
+
+Le projet utilise Brevo pour l'envoi d'emails.
+
+Créer un compte sur Brevo puis générer une clé API.
+
+Renseigner uniquement la clé dans le fichier `.env` :
+
+CLEF_BREVO="votre_clé_api"
+
+Les informations d'expédition doivent également être configurées :
+
+BREVO_NAME="Nom affiché"
+BREVO_EMAIL="adresse@email.com"
+
+La clé API ne doit jamais être partagée ou ajoutée au dépôt Git.
+
+---
+
+## Lancement
+
+Après configuration :
+
+1. Démarrer Apache et MySQL dans XAMPP.
+2. Vérifier la connexion à la base de données.
+3. Accéder au projet depuis votre navigateur.
+
+L'application est prête à être utilisée.

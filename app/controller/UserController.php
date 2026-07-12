@@ -54,7 +54,7 @@ class UserController extends AbstractController
                 $_SESSION["user"] = $user;
                 $fullName = $user->get('firstname') . ' ' . $user->get('name');
                 $_SESSION["message"] = "Bienvenue $fullName <br>";
-                $this->redirectTo('accueil');
+                $this->redirectTo('videoList');
             } else {
                 $this->errors["wrong"] = 'Utilisateur ou mot de passe erroné';
                 return $this->displayView('/main/login.php', $this->errors);

@@ -58,7 +58,11 @@ class MediaController extends AbstractController
         if (empty($codec)) {
             $this->errors['codec'] = 'Veuillez choisir un codec';
         } else {
-            $this->validatedData['codec'] = $codec;
+            if ($formatDestination === 'webm' && in_array($codec, ['h264', 'h265'])) {
+                $this->errors['codec'] = 'Le format WebM est uniquement compatible avec le codec AV1';
+            } else {
+                $this->validatedData['codec'] = $codec;
+            }
         }
 
         $this->validateVideo($file);
@@ -273,7 +277,7 @@ class MediaController extends AbstractController
 
         $_SESSION['message'] = 'La vidéo a été modifiée';
 
-        return $this->displayView('videoList');
+        return $this->redirectTo('videoList');
     }
 
 
@@ -299,6 +303,6 @@ class MediaController extends AbstractController
 
         $mediaModel->deleteMedia($id);
         $_SESSION['message'] = 'La vidéo a été supprimée';
-        return $this->displayView('videoList');
+        return $this->redirectTo('videoList');
     }
 }

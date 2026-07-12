@@ -1,0 +1,36 @@
+$grisFond: #2B2D31;
+$grisSurface: #3A3D44;
+$grisBordure: #5F6368;
+$grisTexte: #E8EAED;
+
+$bleuAction: #4285F4;
+$bleuActionHover: #3367D6;
+
+$rougeErreur: #D93025;
+
+$messageInfo: #4B5563;
+$messageInfoTexte: #FFFFFF;
+
+.fondPrincipal {
+    background-color: $grisFond;
+}
+
+.fondSecondaire {
+    background-color: $grisSurface;
+}
+
+.fondAction {
+    background-color: $bleuAction;
+}
+
+.fondMessage {
+    background-color: $messageInfo;
+}
+
+.textePrincipal {
+    color: $grisTexte;
+}
+
+.error {
+    color: $rougeErreur;
+}
